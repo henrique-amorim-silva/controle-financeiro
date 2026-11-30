@@ -20,7 +20,8 @@ describe('Header', () => {
     );
 
     expect(screen.getByText('Ana')).toBeInTheDocument();
-    expect(screen.getByText('Setembro / 2026')).toBeInTheDocument();
+    expect(screen.getByLabelText('Selecionar mês de referência')).toHaveValue('2026-09');
+    expect(screen.queryByText('Setembro / 2026')).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Selecionar mês de referência'), {
       target: { value: '2026-10' },

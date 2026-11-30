@@ -49,6 +49,13 @@ describe('SecaoGraficos Component', () => {
     },
   ];
 
+  it('exibe os controles diretamente no modo modal', () => {
+    render(<SecaoGraficos transacoes={transacoesMock} modoModal />);
+
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
+    expect(screen.queryByText('Análise Gráfica')).not.toBeInTheDocument();
+  });
+
   it('deve iniciar com os gráficos ocultos e exibi-los ao clicar no cabeçalho', async () => {
     const user = userEvent.setup();
     render(<SecaoGraficos transacoes={transacoesMock} />);

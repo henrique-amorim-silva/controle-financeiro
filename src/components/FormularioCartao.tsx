@@ -6,12 +6,14 @@ interface FormularioCartaoProps {
   onAdicionarCartao: (cartao: Omit<CartaoCredito, 'id'>) => Promise<void>;
   cartoes: CartaoCredito[];
   onDeletarCartao: (id: number) => Promise<void>;
+  modoModal?: boolean;
 }
 
 export const FormularioCartao: React.FC<FormularioCartaoProps> = ({
   onAdicionarCartao,
   cartoes,
   onDeletarCartao,
+  modoModal = false,
 }) => {
   const [isAberto, setIsAberto] = useState(false);
   const [nome, setNome] = useState('');
@@ -64,39 +66,53 @@ export const FormularioCartao: React.FC<FormularioCartaoProps> = ({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl mb-6 overflow-hidden transition-all">
-      <div
-        onClick={() => setIsAberto(!isAberto)}
-        className="w-full p-4 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors select-none"
-      >
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-slate-100">
-            Cadastrar Novo Cartão
-          </span>
-          <span className="text-xs text-slate-400 font-normal hidden sm:inline">
-            — clique para {isAberto ? 'recolher' : 'cadastrar cartão'}
-          </span>
-        </div>
-
-        <svg
-          className={`w-5 h-5 text-slate-400 transition-transform duration-300 ${
-            isAberto ? 'rotate-180 text-emerald-400' : ''
-          }`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+    <div
+      className={
+        modoModal
+          ? 'space-y-4'
+          : 'bg-slate-900 border border-slate-800 rounded-xl mb-6 overflow-hidden transition-all'
+      }
+    >
+      {!modoModal && (
+        <div
+          onClick={() => setIsAberto(!isAberto)}
+          className="w-full p-4 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors select-none"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M19 9l-7 7-7-7"
-          />
-        </svg>
-      </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-semibold text-slate-100">
+              Cadastrar Novo Cartão
+            </span>
+            <span className="text-xs text-slate-400 font-normal hidden sm:inline">
+              — clique para {isAberto ? 'recolher' : 'cadastrar cartão'}
+            </span>
+          </div>
 
-      {isAberto && (
-        <div className="p-4 space-y-4 border-t border-slate-800/80 bg-slate-950/40">
+          <svg
+            className={`w-5 h-5 text-slate-400 transition-transform duration-300 ${
+              isAberto ? 'rotate-180 text-emerald-400' : ''
+            }`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        </div>
+      )}
+
+      {(isAberto || modoModal) && (
+        <div
+          className={
+            modoModal
+              ? 'space-y-4'
+              : 'p-4 space-y-4 border-t border-slate-800/80 bg-slate-950/40'
+          }
+        >
           <form onSubmit={handleSubmit} className="space-y-3">
             <input
               type="text"

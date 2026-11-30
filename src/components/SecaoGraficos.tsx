@@ -10,6 +10,7 @@ import type { Transacao } from "../types/finance";
 
 interface SecaoGraficosProps {
   transacoes: Transacao[];
+  modoModal?: boolean;
 }
 
 type TipoGrafico =
@@ -42,7 +43,10 @@ const normalizarTexto = (texto: string) =>
     .toLowerCase()
     .trim();
 
-export const SecaoGraficos: React.FC<SecaoGraficosProps> = ({ transacoes }) => {
+export const SecaoGraficos: React.FC<SecaoGraficosProps> = ({
+  transacoes,
+  modoModal = false,
+}) => {
   const [isAberto, setIsAberto] = useState(false);
   const [graficoSelecionado, setGraficoSelecionado] =
     useState<TipoGrafico>("gastos_tipo");
@@ -238,48 +242,62 @@ export const SecaoGraficos: React.FC<SecaoGraficosProps> = ({ transacoes }) => {
   );
 
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl mb-6 shadow-md shadow-slate-950/30 overflow-hidden transition-all">
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => setIsAberto(!isAberto)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            setIsAberto(!isAberto);
+    <div
+      className={
+        modoModal
+          ? "text-slate-100"
+          : "bg-slate-900/80 border border-slate-800 rounded-2xl mb-6 shadow-md shadow-slate-950/30 overflow-hidden transition-all"
+      }
+    >
+      {!modoModal && (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => setIsAberto(!isAberto)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              setIsAberto(!isAberto);
+            }
+          }}
+          className="w-full p-4 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors select-none"
+        >
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-semibold text-slate-100">
+              Análise Gráfica
+            </span>
+            <span className="text-xs text-slate-400 font-normal hidden sm:inline">
+              — clique para {isAberto ? "recolher" : "visualizar gráficos"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <svg
+              className={`w-5 h-5 text-slate-400 transition-transform duration-300 ${
+                isAberto ? "rotate-180 text-emerald-400" : ""
+              }`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </div>
+        </div>
+      )}
+
+      {(isAberto || modoModal) && (
+        <div
+          className={
+            modoModal
+              ? "space-y-4"
+              : "p-5 border-t border-slate-800/80 bg-slate-950/40 space-y-4"
           }
-        }}
-        className="w-full p-4 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors select-none"
-      >
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-slate-100">
-            Análise Gráfica
-          </span>
-          <span className="text-xs text-slate-400 font-normal hidden sm:inline">
-            — clique para {isAberto ? "recolher" : "visualizar gráficos"}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <svg
-            className={`w-5 h-5 text-slate-400 transition-transform duration-300 ${
-              isAberto ? "rotate-180 text-emerald-400" : ""
-            }`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </div>
-      </div>
-
-      {isAberto && (
-        <div className="p-5 border-t border-slate-800/80 bg-slate-950/40 space-y-4">
+        >
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-slate-800/60">
             <div>
               <p className="text-xs text-slate-400">

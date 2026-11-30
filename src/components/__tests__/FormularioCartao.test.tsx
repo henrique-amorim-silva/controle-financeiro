@@ -16,6 +16,20 @@ describe('FormularioCartao Component', () => {
     },
   ];
 
+  it('exibe o formulário diretamente no modo modal', () => {
+    render(
+      <FormularioCartao
+        onAdicionarCartao={async () => {}}
+        cartoes={[]}
+        onDeletarCartao={async () => {}}
+        modoModal
+      />
+    );
+
+    expect(screen.getByPlaceholderText(/nome do cartão/i)).toBeInTheDocument();
+    expect(screen.queryByText('Cadastrar Novo Cartão')).not.toBeInTheDocument();
+  });
+
   it('deve expandir o formulário ao clicar e cadastrar um novo cartão', async () => {
     const user = userEvent.setup();
     const handleAdicionarCartaoMock = vi.fn().mockResolvedValue(undefined);

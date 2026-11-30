@@ -17,21 +17,6 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleAlterarSenha,
   onLogout,
 }) => {
-  // Formata a string "YYYY-MM" para algo como "Setembro / 2026"
-  const formatarMesAno = (dataStr: string) => {
-    if (!dataStr) return 'Balanço Geral';
-    
-    const [ano, mes] = dataStr.split('-');
-    if (!ano || !mes) return dataStr;
-
-    const data = new Date(Number(ano), Number(mes) - 1, 1);
-    const nomeMes = data.toLocaleString('pt-BR', { month: 'long' });
-    // Capitaliza a primeira letra do mês
-    const mesFormatado = nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1);
-
-    return `${mesFormatado} / ${ano}`;
-  };
-
   return (
     <header className="sticky top-0 z-50 bg-brand-navy/95 backdrop-blur-md border-b border-brand-blue/30 text-white py-3 px-4 shadow-sm shadow-brand-navy/20">
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-3">
@@ -73,17 +58,14 @@ export const Header: React.FC<HeaderProps> = ({
             Sair
           </button>
           <div className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5">
-            <div className="leading-tight">
-              <p className="text-[10px] text-white/60">Métricas gerais</p>
-              <p className="text-xs font-semibold text-white/90">{formatarMesAno(mesFiltro)}</p>
-            </div>
+            <p className="text-[10px] text-white/70 whitespace-nowrap">Métricas gerais</p>
             <label className="sr-only" htmlFor="filtro-mes-cabecalho">Mês de referência</label>
             <input
               id="filtro-mes-cabecalho"
               type="month"
               value={mesFiltro}
               onChange={(e) => onMesFiltroChange(e.target.value)}
-              className="w-36 bg-transparent text-sm text-white [color-scheme:dark] outline-none cursor-pointer"
+              className="w-36 bg-transparent text-sm text-white scheme:dark outline-none cursor-pointer"
               aria-label="Selecionar mês de referência"
             />
             {mesFiltro && (
