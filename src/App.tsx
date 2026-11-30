@@ -56,64 +56,22 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased">
-      <Header mesFiltro={mesFiltro} />
+      <Header
+        mesFiltro={mesFiltro}
+        onMesFiltroChange={setMesFiltro}
+        usuarioNome={usuario?.nome ?? "Usuário"}
+        mostrarAlterarSenha={mostrarAlterarSenha}
+        onToggleAlterarSenha={() => setMostrarAlterarSenha(!mostrarAlterarSenha)}
+        onLogout={handleLogout}
+      />
 
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        <div className="bg-slate-900/70 border border-slate-800 p-4 rounded-2xl mb-6 shadow-sm shadow-slate-950/20 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <p className="text-xs text-slate-400">Usuário Autenticado</p>
-            <h3 className="text-sm font-semibold text-emerald-400">
-              {usuario?.nome}
-            </h3>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setMostrarAlterarSenha(!mostrarAlterarSenha)}
-              className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl transition-all cursor-pointer font-medium"
-            >
-              {mostrarAlterarSenha ? "Fechar Alterar Senha" : "Alterar Senha"}
-            </button>
-            <button
-              onClick={handleLogout}
-              className="text-xs bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 px-3 py-1.5 rounded-xl transition-all cursor-pointer font-medium"
-            >
-              Sair da Conta
-            </button>
-          </div>
-        </div>
+      <main className="max-w-7xl mx-auto px-4 py-6">
 
         {mostrarAlterarSenha && (
-          <div className="mb-6">
+          <div className="mb-5">
             <AlterarSenha token={token} />
           </div>
         )}
-
-        <div className="bg-slate-950 border border-slate-800 p-4 rounded-2xl mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md shadow-slate-950/20">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-100">
-              Métricas Gerais por Mês
-            </h2>
-            <p className="text-xs text-slate-400">
-              Selecione o mês de referência para o resumo e gráficos
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              type="month"
-              value={mesFiltro}
-              onChange={(e) => setMesFiltro(e.target.value)}
-              className="bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none cursor-pointer"
-            />
-            {mesFiltro && (
-              <button
-                onClick={() => setMesFiltro("")}
-                className="text-xs text-slate-400 hover:text-slate-200 underline px-2 py-1 cursor-pointer"
-              >
-                Balanço Geral
-              </button>
-            )}
-          </div>
-        </div>
 
         <DashboardResumo
           transacoes={transacoesMetricasGerais}

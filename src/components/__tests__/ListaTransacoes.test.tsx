@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ListaTransacoes } from '../ListaTransacoes';
 import type { Transacao } from '../../types/finance';
@@ -41,7 +41,7 @@ describe('ListaTransacoes Component', () => {
     expect(screen.getByText(/nenhum lançamento encontrado/i)).toBeInTheDocument();
   });
 
-  it('deve renderizar a tabela com as transações corretas e formatadas', () => {
+  it('deve renderizar a tabela e os cartões com as transações corretas e formatadas', () => {
     render(
       <ListaTransacoes
         transacoes={transacoesMock}
@@ -51,12 +51,15 @@ describe('ListaTransacoes Component', () => {
     );
 
     // Verifica se as descrições aparecem
-    expect(screen.getByText('Supermercado Mensal')).toBeInTheDocument();
-    expect(screen.getByText('Salário Empresa')).toBeInTheDocument();
+    const tabela = within(screen.getByRole('table'));
+    expect(tabela.getByText('Supermercado Mensal')).toBeInTheDocument();
+    expect(tabela.getByText('Salário Empresa')).toBeInTheDocument();
 
     // Verifica se os valores formatados aparecem
-    expect(screen.getByText(/450,50/)).toBeInTheDocument();
-    expect(screen.getByText(/7\.500,00/)).toBeInTheDocument();
+    expect(tabela.getByText(/450,50/)).toBeInTheDocument();
+    expect(tabela.getByText(/7\.500,00/)).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Lançamento: Supermercado Mensal' })).toHaveTextContent('Alimentação');
+    expect(screen.getByRole('article', { name: 'Lançamento: Salário Empresa' })).toHaveTextContent('Itaú');
   });
 
   it('deve chamar onAlternarPago ao clicar no botão de status', async () => {
@@ -72,7 +75,7 @@ describe('ListaTransacoes Component', () => {
     );
 
     // Clica no botão de status da primeira transação ("Concluído")
-    const botaoStatus = screen.getByRole('button', { name: /concluído/i });
+    const botaoStatus = within(screen.getByRole('table')).getByRole('button', { name: /concluído/i });
     await user.click(botaoStatus);
 
     expect(handleAlternarPagoMock).toHaveBeenCalledTimes(1);
@@ -92,7 +95,7 @@ describe('ListaTransacoes Component', () => {
     );
 
     // Localiza os botões de excluir pelo título (title="Excluir Lançamento")
-    const botoesExcluir = screen.getAllByTitle(/excluir lançamento/i);
+    const botoesExcluir = within(screen.getByRole('table')).getAllByTitle(/excluir lançamento/i);
     await user.click(botoesExcluir[0]);
 
     expect(handleDeletarTransacaoMock).toHaveBeenCalledTimes(1);

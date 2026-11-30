@@ -58,7 +58,134 @@ export const ListaTransacoes: React.FC<ListaTransacoesProps> = ({
 
   return (
     <div className="bg-slate-900/80 border border-slate-800 rounded-2xl shadow-md shadow-slate-950/30 overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="md:hidden p-3 space-y-3">
+        {transacoesPaginadas.map((t) => {
+          const tipoGastoValor = String(
+            t.tipoGasto ?? t.tipogasto ?? t.tipo_gasto ?? ""
+          ).toLowerCase();
+          const bancoDestinoFinal = t.bancoDestino || t.banco_destino;
+          const isTransferencia = t.tipo === "transferencia";
+          const estaPago = Boolean(t.pago);
+          const valorNumerico = Number(t.valor || 0);
+          const metodoPagamento = t.metodoPagamento || t.metodo_pagamento;
+          const cartaoIdTransacao = t.cartaoId || (t as unknown as Record<string, unknown>).cartao_id;
+          const cartaoUtilizado = cartoes.find(
+            (c) => String(c.id) === String(cartaoIdTransacao)
+          );
+          const valorClassName = isTransferencia
+            ? "text-cyan-400"
+            : t.categoria === "Investimentos"
+            ? "text-blue-400"
+            : t.tipo === "receita"
+            ? "text-emerald-400"
+            : "text-rose-400";
+          const conta = isTransferencia && bancoDestinoFinal
+            ? `${t.banco || "Geral"} → ${bancoDestinoFinal}`
+            : cartaoUtilizado
+            ? `${cartaoUtilizado.nome} (${t.banco})`
+            : t.banco || "Geral";
+
+          return (
+            <article
+              key={t.id}
+              aria-label={`Lançamento: ${t.descricao || "(Sem Descrição)"}`}
+              className="rounded-xl border border-slate-800 bg-slate-950/60 p-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-100 break-words">
+                    {t.descricao || "(Sem Descrição)"}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    {t.data ? formatarData(t.data) : "-"}
+                  </p>
+                </div>
+                <p className={`shrink-0 text-sm font-bold whitespace-nowrap ${valorClassName}`}>
+                  {isTransferencia ? "↔ " : t.tipo === "receita" ? "+ " : "- "}
+                  R${" "}
+                  {valorNumerico.toLocaleString("pt-BR", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </p>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onAlternarPago(t)}
+                  className={`px-2 py-1 rounded-md text-[10px] font-semibold uppercase cursor-pointer transition-colors ${
+                    estaPago
+                      ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30"
+                      : "bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30"
+                  }`}
+                >
+                  {estaPago ? "Concluído" : "Pendente"}
+                </button>
+                {isTransferencia ? (
+                  <span className="px-2 py-1 rounded-lg border text-[10px] font-medium bg-cyan-500/10 text-cyan-400 border-cyan-500/30">
+                    Transferência
+                  </span>
+                ) : t.tipo === "despesa" ? (
+                  <span
+                    className={`px-2 py-1 rounded-lg border text-[10px] font-medium ${
+                      tipoGastoValor.includes("fixo")
+                        ? "bg-slate-800/80 text-slate-300 border-slate-600"
+                        : "bg-amber-500/10 text-amber-300 border-amber-500/30"
+                    }`}
+                  >
+                    {tipoGastoValor.includes("fixo") ? "Fixo" : "Variável"}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-800/80 pt-3 text-xs">
+                <div className="min-w-0">
+                  <p className="text-slate-500">Categoria</p>
+                  <p className="mt-0.5 truncate text-slate-200">
+                    {t.categoria || (isTransferencia ? "Transferência" : "Geral")}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-slate-500">Pagamento</p>
+                  <p className="mt-0.5 truncate text-slate-200">
+                    {formatarFormaPagamento(metodoPagamento)}
+                  </p>
+                </div>
+                <div className="col-span-2 min-w-0">
+                  <p className="text-slate-500">
+                    {isTransferencia ? "Banco / destino" : "Banco / conta"}
+                  </p>
+                  <p className="mt-0.5 break-words text-slate-200">{conta}</p>
+                </div>
+              </div>
+
+              <div className="mt-3 flex justify-end gap-2 border-t border-slate-800/80 pt-2">
+                {onIniciarEdicao && (
+                  <button
+                    type="button"
+                    onClick={() => onIniciarEdicao(t)}
+                    aria-label="Editar Lançamento"
+                    className="rounded-lg px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-500/10 cursor-pointer"
+                  >
+                    Editar
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onDeletarTransacao(t.id)}
+                  aria-label="Excluir Lançamento"
+                  className="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/10 cursor-pointer"
+                >
+                  Excluir
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left text-xs text-slate-300">
           <thead className="bg-slate-950/60 text-slate-400 font-semibold border-b border-slate-800 uppercase tracking-wider">
             <tr>
